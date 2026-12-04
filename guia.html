@@ -199,6 +199,20 @@
 
     <script src="facebookPixel.js" async></script>
     <script src="lead.js" defer></script>
+    <!-- Medición (Poly, 4-dic-2026): clics a WhatsApp/tienda y envío del formulario del libro al dataLayer de GTM. -->
+    <script>
+    (function(){
+      window.dataLayer = window.dataLayer || [];
+      document.addEventListener('click', function(e){
+        var a = e.target.closest ? e.target.closest('a') : null;
+        if(!a || !a.href) return;
+        var name = a.href.indexOf('wa.me/') !== -1 ? 'whatsapp_click' : (a.href.indexOf('maximus-inc.com.mx') !== -1 ? 'comprar_click' : null);
+        if(name) window.dataLayer.push({event: name, link_url: a.href, page_path: location.pathname});
+      }, true);
+      var f = document.getElementById('guideLeadForm');
+      if(f) f.addEventListener('submit', function(){ window.dataLayer.push({event: 'libro_submit', page_path: location.pathname}); });
+    })();
+    </script>
     <a href="https://wa.me/525569380408?text=Hola%2C%20vi%20John%20Barbas%20y%20quiero%20informaci%C3%B3n%20del%20B%C3%A1lsamo%20Minoxidil%2020%25" target="_blank" rel="noopener" class="whatsapp-float" aria-label="Abrir WhatsApp de Maximus Inc">
         <i class="fab fa-whatsapp"></i>
     </a>
