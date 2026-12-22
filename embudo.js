@@ -78,26 +78,29 @@
     f.addEventListener('submit', function (e) {
       e.preventDefault();
       var correo = f.email.value.trim(), obj = f.querySelector('[name=objetivo]:checked');
-      function mal(m, red) {
-        est.textContent = m; f.email.setAttribute('aria-invalid', String(!red)); b.disabled = false; b.textContent = texto;
-        if (!red) f.email.focus();
-        manda('formulario_error', red ? 'sin conexion' : 'dato');
+      function mal(m, red, campo) {
+        est.textContent = m; b.disabled = false; b.textContent = texto;
+        [f.email, f.whatsapp].forEach(function (x) { x.removeAttribute('aria-invalid'); });
+        if (!red) { campo = campo || f.email; campo.setAttribute('aria-invalid', 'true'); campo.focus(); }
+        manda('formulario_error', red ? 'sin conexion' : campo.name);
       }
       if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(correo)) return mal('Revisa tu correo: parece que le falta algo.');
+      var tel = f.whatsapp.value.trim(), dig = tel.replace(/\D/g, '');
+      if (dig.length < 10) return mal('Escribe tu WhatsApp a 10 dígitos.', false, f.whatsapp);
       est.textContent = ''; b.disabled = true; b.textContent = 'Enviando…';
       google('libro_submit');
       var corta = window.AbortController ? new AbortController() : null, reloj = corta && setTimeout(function () { corta.abort(); }, 25000);
       fetch(API + '/registro', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: corta ? corta.signal : undefined,
-        body: JSON.stringify({ email: correo, nombre: f.nombre.value.trim(), objetivo: obj ? obj.value : '', website: f.website.value, sitio: location.origin + location.pathname, codigo: codigo, fuente: fuente, campana: campana, emailMarketingConsent: true })
+        body: JSON.stringify({ email: correo, whatsapp: tel, whatsappMarketingConsent: true, nombre: f.nombre.value.trim(), objetivo: obj ? obj.value : '', website: f.website.value, sitio: location.origin + location.pathname, codigo: codigo, fuente: fuente, campana: campana, emailMarketingConsent: true })
       }).then(function (r) { return r.json(); }).then(function (j) {
         clearTimeout(reloj);
-        if (!j.ok) return mal(j.error || 'Algo falló. Intenta de nuevo.');
+        if (!j.ok) return mal(j.error || 'Algo falló. Intenta de nuevo.', false, j.campo === 'whatsapp' ? f.whatsapp : f.email);
         if (window.fbq) fbq('track', 'Lead', { content_name: 'Barba con Método' });
         google('libro_registro');
         var l = document.getElementById('jb-listo'), w = document.getElementById('jb-wa'), que = { barba: 'mi barba', cabello: 'mi cabello', cejas: 'mis cejas' }[obj && obj.value];
         document.getElementById('jb-correo').textContent = correo;
-        w.href = 'https://wa.me/525569380408?text=' + encodeURIComponent('Hola John, acabo de pedir tu libro y quiero mi asesoría gratis' + (que ? ' para ' + que : '') + '. (' + codigo + ')');
+        w.href = 'https://wa.me/525569380408?text=' + encodeURIComponent('Hola John, acabo de pedir tu libro y quiero orientación gratis' + (que ? ' para ' + que : '') + '. (' + codigo + ')');
         document.getElementById('jb-pedir').hidden = true; l.hidden = false; l.focus({ preventScroll: true }); l.scrollIntoView({ block: 'center' });
       }).catch(function () { clearTimeout(reloj); mal('No hay conexión. Intenta de nuevo o pídelo por WhatsApp aquí abajo.', true); });
     });
