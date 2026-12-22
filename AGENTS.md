@@ -9,5 +9,6 @@ Sitio link-in-bio oficial de John Barbas (enlace principal en TikTok, Instagram 
 4. **Hosting:** GitHub Pages desde la rama `main` del repo `jonastantra/johnbarbas`.
 5. **Portada y `/guia`:** usan `embudo.css` y `embudo.js` (rediseño del 22-dic-2026). El agente diario solo cambia el bloque entre `JB-ULTIMOS-VIDEOS:INICIO` y `FIN`, y los precios.
 6. **Formulario del libro:** manda a `https://libro.johnbarbas.com/registro` (VPS, servicio `maximus-libro`, código en `Proyectos/Apps/libro-gratis-johnbarbas`). Ya no se usan Vercel ni Supabase.
-7. **Tablero de John:** `https://libro.johnbarbas.com/panel` (misma contraseña del Centro de Mando). Toda página nueva lleva `<script src="embudo.js?v=2" defer></script>`.
+7. **Diseño:** todas las páginas usan `embudo.css` (encabezado `.barra`, título `.titulo`, franja `.invita`). Para una nueva entrada del blog copia `blog-mi-historia.html`. Dermaroller fuera mientras esté agotado.
+   **Tablero de John:** `https://libro.johnbarbas.com/panel` (misma contraseña del Centro de Mando). Toda página nueva lleva `<script src="embudo.js?v=2" defer></script>`.
 8. No inventar cifras (clientes, estrellas, tiempos de respuesta) ni prometer un grupo de WhatsApp: no existe.
